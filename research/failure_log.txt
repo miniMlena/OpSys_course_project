@@ -1,0 +1,10 @@
+Graph OK: jobs=4 sources=3 sinks=1 semaphores=1
+[   0.000 s] START  bad                  pid=23 running=1
+[   0.000 s] START  long                 pid=24 running=2
+[   0.000 s] START  independent          pid=25 running=3
+FAILED bad: exit code 7
+CANCELLED long (pid=24)
+CANCELLED independent (pid=25)
+SKIPPED finish
+DAG aborted (completed=0 of 4)
+Exit code: 1

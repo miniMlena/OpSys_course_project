@@ -1,0 +1,11 @@
+{
+  "max_parallel": 3,
+  "semaphores": {"files": 2},
+  "jobs": [
+    {"id": "prepare", "command": "mkdir -p results; printf '10\\n20\\n30\\n' > results/input.txt"},
+    {"id": "sum", "command": "awk '{s+=$1} END {print s}' results/input.txt > results/sum.txt", "depends_on": ["prepare"], "semaphore": "files"},
+    {"id": "count", "command": "wc -l < results/input.txt > results/count.txt", "depends_on": ["prepare"], "semaphore": "files"},
+    {"id": "maximum", "command": "sort -n results/input.txt | tail -n 1 > results/max.txt", "depends_on": ["prepare"], "semaphore": "files"},
+    {"id": "report", "command": "echo Sum:; cat results/sum.txt; echo Count:; cat results/count.txt; echo Maximum:; cat results/max.txt", "depends_on": ["sum", "count", "maximum"]}
+  ]
+}

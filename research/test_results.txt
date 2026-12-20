@@ -1,0 +1,24 @@
+bash tests/test.sh
+PASS: check-only mode
+PASS: cycle
+PASS: disconnected
+PASS: unknown dependency
+PASS: duplicate job ID
+PASS: self-loop
+PASS: unknown semaphore
+PASS: zero semaphore capacity
+PASS: zero global limit
+PASS: empty graph
+PASS: duplicate edge
+PASS: invalid JSON
+PASS: duplicate field
+PASS: global cap, semaphore cap, dependency ordering, nonblocking dispatch
+PASS: serial limit
+PASS: semaphore capacity 1
+PASS: actual file pipeline
+PASS: fail-fast and cancellation of unrelated running jobs
+PASS: signal termination is a job failure
+PASS: descendant inside the job process group is terminated
+PASS: external SIGTERM
+
+21 tests passed.

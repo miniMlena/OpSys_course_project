@@ -1,0 +1,6 @@
+*.o
+dag_scheduler
+build/
+results/
+*.log
+.svace-dir/

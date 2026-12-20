@@ -1,0 +1,10 @@
+{
+  "max_parallel": 3,
+  "semaphores": {"disk": 2},
+  "jobs": [
+    {"id": "bad", "command": "sleep 1; exit 7", "semaphore": "disk"},
+    {"id": "long", "command": "sleep 30; echo MUST_NOT_PRINT", "semaphore": "disk"},
+    {"id": "independent", "command": "sleep 30; echo MUST_NOT_PRINT"},
+    {"id": "finish", "command": "echo MUST_NOT_PRINT", "depends_on": ["bad", "long", "independent"]}
+  ]
+}

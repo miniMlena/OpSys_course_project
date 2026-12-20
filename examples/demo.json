@@ -1,0 +1,15 @@
+{
+  "max_parallel": 4,
+  "semaphores": {
+    "disk": 2
+  },
+  "jobs": [
+    {"id": "prepare_A", "command": "sleep 1; echo A ready"},
+    {"id": "prepare_B", "command": "sleep 1; echo B ready"},
+    {"id": "prepare_C", "command": "sleep 1; echo C ready"},
+    {"id": "process_A", "command": "sleep 2; echo A processed", "depends_on": ["prepare_A"], "semaphore": "disk"},
+    {"id": "process_B", "command": "sleep 2; echo B processed", "depends_on": ["prepare_B"], "semaphore": "disk"},
+    {"id": "process_C", "command": "sleep 2; echo C processed", "depends_on": ["prepare_C"], "semaphore": "disk"},
+    {"id": "finish", "command": "echo All data processed", "depends_on": ["process_A", "process_B", "process_C"]}
+  ]
+}
