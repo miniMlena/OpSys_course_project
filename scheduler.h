@@ -1,9 +1,7 @@
 #ifndef SCHEDULER_H
 #define SCHEDULER_H
-
 #include <semaphore.h>
 #include <sys/types.h>
-
 #define MAX_JOBS 256
 #define MAX_SEMAPHORES 64
 #define NAME_SIZE 64
@@ -22,7 +20,7 @@ typedef struct {
     char name[NAME_SIZE];
     unsigned int capacity;
     sem_t value;
-} Resource;
+} Semaphore;
 
 typedef struct {
     char id[NAME_SIZE];
@@ -41,7 +39,7 @@ typedef struct {
     int job_count;
     int semaphore_count;
     Job jobs[MAX_JOBS];
-    Resource semaphores[MAX_SEMAPHORES];
+    Semaphore semaphores[MAX_SEMAPHORES];
     unsigned char edges[MAX_JOBS][MAX_JOBS];
 } Config;
 

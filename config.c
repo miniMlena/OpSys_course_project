@@ -1,6 +1,4 @@
 #include "scheduler.h"
-
-#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,8 +8,7 @@ typedef struct {
     const char *current;
 } Parser;
 
-static int error(const Parser *p, const char *message)
-{
+static int error(const Parser *p, const char *message) {
     size_t line = 1;
     size_t column = 1;
 
@@ -28,16 +25,14 @@ static int error(const Parser *p, const char *message)
     return -1;
 }
 
-static void skip_space(Parser *p)
-{
+static void skip_space(Parser *p) {
     while (*p->current == ' ' || *p->current == '\t' ||
            *p->current == '\r' || *p->current == '\n') {
         ++p->current;
     }
 }
 
-static int take(Parser *p, char symbol)
-{
+static int take(Parser *p, char symbol) {
     skip_space(p);
     if (*p->current != symbol) {
         return 0;
@@ -46,8 +41,7 @@ static int take(Parser *p, char symbol)
     return 1;
 }
 
-static int read_hex4(Parser *p, unsigned int *value)
-{
+static int read_hex4(Parser *p, unsigned int *value) {
     *value = 0;
     for (int i = 0; i < 4; ++i) {
         unsigned char c = (unsigned char)*p->current;
@@ -67,8 +61,7 @@ static int read_hex4(Parser *p, unsigned int *value)
     return 0;
 }
 
-static int read_string(Parser *p, char *out, size_t size)
-{
+static int read_string(Parser *p, char *out, size_t size) {
     if (!take(p, '"')) {
         return error(p, "expected a string");
     }
@@ -158,8 +151,7 @@ static int read_string(Parser *p, char *out, size_t size)
     return 0;
 }
 
-static int read_name(Parser *p, char *name)
-{
+static int read_name(Parser *p, char *name) {
     if (read_string(p, name, NAME_SIZE) < 0) {
         return -1;
     }
@@ -176,8 +168,7 @@ static int read_name(Parser *p, char *name)
     return 0;
 }
 
-static int read_positive(Parser *p, int *out)
-{
+static int read_positive(Parser *p, int *out) {
     skip_space(p);
     if (*p->current < '1' || *p->current > '9') {
         return error(p, "expected a positive integer");
@@ -195,8 +186,7 @@ static int read_positive(Parser *p, int *out)
     return 0;
 }
 
-static int read_dependencies(Parser *p, Job *job)
-{
+static int read_dependencies(Parser *p, Job *job) {
     if (!take(p, '[')) {
         return error(p, "expected dependencies array");
     }
@@ -219,8 +209,7 @@ static int read_dependencies(Parser *p, Job *job)
     return 0;
 }
 
-static int read_job(Parser *p, Job *job)
-{
+static int read_job(Parser *p, Job *job) {
     if (!take(p, '{')) {
         return error(p, "expected job object");
     }
@@ -284,8 +273,7 @@ static int read_job(Parser *p, Job *job)
     return 0;
 }
 
-static int read_jobs(Parser *p, Config *config)
-{
+static int read_jobs(Parser *p, Config *config) {
     if (!take(p, '[')) {
         return error(p, "expected jobs array");
     }
@@ -308,8 +296,7 @@ static int read_jobs(Parser *p, Config *config)
     return 0;
 }
 
-static int read_semaphores(Parser *p, Config *config)
-{
+static int read_semaphores(Parser *p, Config *config) {
     if (!take(p, '{')) {
         return error(p, "expected semaphores object");
     }
@@ -320,7 +307,7 @@ static int read_semaphores(Parser *p, Config *config)
         if (config->semaphore_count == MAX_SEMAPHORES) {
             return error(p, "too many semaphores");
         }
-        Resource *res = &config->semaphores[config->semaphore_count];
+        Semaphore *res = &config->semaphores[config->semaphore_count];
         if (read_name(p, res->name) < 0) {
             return -1;
         }
@@ -347,8 +334,7 @@ static int read_semaphores(Parser *p, Config *config)
     return 0;
 }
 
-static int parse_config(const char *text, Config *config)
-{
+static int parse_config(const char *text, Config *config) {
     Parser p = {text, text};
     if (!take(&p, '{')) {
         return error(&p, "expected root object");
@@ -408,8 +394,7 @@ static int parse_config(const char *text, Config *config)
     return 0;
 }
 
-int load_config(const char *path, Config *config)
-{
+int load_config(const char *path, Config *config) {
     FILE *file = fopen(path, "rb");
     if (file == NULL) {
         perror("fopen");
@@ -418,32 +403,30 @@ int load_config(const char *path, Config *config)
 
     int result = -1;
     char *text = malloc(MAX_CONFIG_SIZE + 1U);
+
     if (text == NULL) {
         perror("malloc");
-        goto cleanup;
+    } else {
+        size_t length = fread(text, 1, MAX_CONFIG_SIZE + 1U, file);
+
+        if (ferror(file)) {
+            perror("fread");
+        } else if (length > MAX_CONFIG_SIZE) {
+            fprintf(stderr, "Configuration exceeds 16 MiB\n");
+        } else if (memchr(text, '\0', length) != NULL) {
+            fprintf(stderr, "Configuration contains a NUL byte\n");
+        } else {
+            text[length] = '\0';
+            result = parse_config(text, config);
+        }
     }
 
-    size_t length = fread(text, 1, MAX_CONFIG_SIZE + 1U, file);
-    if (ferror(file)) {
-        perror("fread");
-        goto cleanup;
-    }
-    if (length > MAX_CONFIG_SIZE) {
-        fprintf(stderr, "Configuration exceeds 16 MiB\n");
-        goto cleanup;
-    }
-    if (memchr(text, '\0', length) != NULL) {
-        fprintf(stderr, "Configuration contains a NUL byte\n");
-        goto cleanup;
-    }
-    text[length] = '\0';
-    result = parse_config(text, config);
-
-cleanup:
     free(text);
+
     if (fclose(file) == EOF) {
         perror("fclose");
         result = -1;
     }
+
     return result;
 }

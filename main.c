@@ -1,11 +1,9 @@
 #include "scheduler.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
     if (argc != 2 && argc != 3) {
         fprintf(stderr, "Usage: %s config.json [--check]\n", argv[0]);
         return EXIT_FAILURE;

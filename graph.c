@@ -1,13 +1,11 @@
 #include "scheduler.h"
-
 #include <stdio.h>
 #include <string.h>
 
-int validate_graph(Config *config)
-{
+int validate_graph(Config *config) {
     int n = config->job_count;
 
-    for (int i = 0; i < n; ++i) {
+    for (int i = 0; i < n; i++) {
         Job *job = &config->jobs[i];
         for (int j = 0; j < i; ++j) {
             if (strcmp(job->id, config->jobs[j].id) == 0) {
@@ -17,7 +15,7 @@ int validate_graph(Config *config)
         }
 
         if (job->semaphore[0] != '\0') {
-            for (int j = 0; j < config->semaphore_count; ++j) {
+            for (int j = 0; j < config->semaphore_count; j++) {
                 if (strcmp(job->semaphore, config->semaphores[j].name) == 0) {
                     job->semaphore_index = j;
                     break;
@@ -30,7 +28,7 @@ int validate_graph(Config *config)
             }
         }
 
-        for (int d = 0; d < job->dependency_count; ++d) {
+        for (int d = 0; d < job->dependency_count; d++) {
             int predecessor = -1;
             for (int j = 0; j < n; ++j) {
                 if (strcmp(job->dependencies[d], config->jobs[j].id) == 0) {
@@ -77,7 +75,7 @@ int validate_graph(Config *config)
         }
     }
 
-    /* Kahn's topological sorting algorithm. */
+    // алгоритм Кана
     while (head < tail) {
         int v = queue[head++];
         for (int j = 0; j < n; ++j) {
@@ -99,7 +97,6 @@ int validate_graph(Config *config)
         return -1;
     }
 
-    /* One weakly connected component: ignore edge directions. */
     unsigned char visited[MAX_JOBS] = {0};
     head = 0;
     tail = 1;
